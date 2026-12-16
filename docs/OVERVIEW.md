@@ -1,7 +1,7 @@
 # Trading Journal — System Overview
 
-**Version:** 1.37.1
-**Last Updated:** 2026-09-09
+**Version:** 1.41.0
+**Last Updated:** 2026-12-16
 **Status:** Production (Phase 4 complete)
 
 This document is the authoritative single-page description of what the system does, how it
@@ -426,19 +426,19 @@ analyses and provides a "Run Batch" button that processes up to 20 unanalyzed tr
 | Feature | Route | Notes |
 |---|---|---|
 | Dashboard | `/` | Total P&L, win rate, profit factor, avg win/loss, avg trade, largest win/loss, max win/loss streak, trade counts, equity curve. Defaults to "All time" on load. Account filter dropdown. Profit factor = total winning P&L ÷ \|total losing P&L\|; null when no losers. |
-| Trades list | `/trades` | Sort by any column, filter by symbol/date range/account, pagination (per_page persisted in session). Account filter preserved across sort and pagination links. Bulk delete: "Select to Delete" mode enables row checkboxes and a "Select All" toggle; confirms then permanently deletes selected trades, their executions, and their annotations, and reprocesses affected positions. |
-| Trade detail | `/trades/<id>` | Execution breakdown, annotation form, prev/next navigation, Grail plan link with copy-to-clipboard. When an `HgAnalysisResult` exists for the linked grail plan, an "HG Plan Analysis" card shows entry touch type, TP1/TP2 outcome, MFE/MAE, and actual vs plan comparison. "Analyze HG Plan" / "Re-analyze" button triggers hydration + evaluation inline. |
+| Trades list | `/trades` | Account column shows the account name, falling back to the account number when unnamed (issue #54). Sort by any column, filter by symbol/date range/account, pagination (per_page persisted in session). Account filter preserved across sort and pagination links. Bulk delete: "Select to Delete" mode enables row checkboxes and a "Select All" toggle; confirms then permanently deletes selected trades, their executions, and their annotations, and reprocesses affected positions. |
+| Trade detail | `/trades/<id>` | Execution breakdown, annotation form, prev/next navigation, Grail plan link with copy-to-clipboard. The Notes editor always shows its scrollbar and leaves blank scroll room below the last line so text is easy to append (issue #53). When an `HgAnalysisResult` exists for the linked grail plan, an "HG Plan Analysis" card shows entry touch type, TP1/TP2 outcome, MFE/MAE, and actual vs plan comparison. "Analyze HG Plan" / "Re-analyze" button triggers hydration + evaluation inline. |
 | Trade annotation | `/trades/<id>/annotate` | Pattern (managed dropdown + inline create), source, stop price, notes, ATM Engaged (managed dropdown + inline create via `atm_option_id` FK) |
 | Positions | `/positions` | All positions with open/closed status, filter by symbol/account. Rows link to a per-position detail page. |
 | Position detail | `/positions/<id>` | Fill-by-fill history for one position (Tier 1 `trades`, chronological) with running quantity and per-fill realized P&L; fills that are part of a sealed round-trip link out to `completed_trades`, fills still building toward a full close are labeled "still open." Surfaces partial-close P&L that has no `completed_trades` row of its own (issue #43). |
-| CSV upload | `/ingest` | Drag-and-drop Schwab CSV, NinjaTrader `-exec.csv`, or NDJSON; file format auto-detected; shows insert/update counts; inline error display |
+| CSV upload | `/ingest` | Drag-and-drop Schwab CSV, NinjaTrader `-exec.csv` (account read from either an `Account display name` or `Account` column, issue #54), or NDJSON; file format auto-detected; shows insert/update counts; inline error display |
 | Admin: users | `/admin/users` | Create, deactivate, regenerate API key; pill sub-nav to export (admin-only) |
 | Admin: market data | `/admin/market-data` | Three tabs: (1) list option trades missing `underlying_at_entry` with one-click Polygon.io enrichment; (2) fetch 1m/5m/15m OHLCV bars for any symbol and date range; (3) Explore OHLCV — summary stats, HG plan coverage table, schema reference, free-form SELECT query box (500-row cap). Admin-only. |
 | Admin: HG analysis | `/admin/market-data/hg-analysis` | Lists all `HgMarketDataRequest` rows with fetch status and linked `HgAnalysisResult` outcomes. "Run Batch (up to 20)" triggers hydration + evaluation for all unanalyzed grail-linked trades. Admin-only. |
 | Admin: Grail Plan Browser | `/admin/grail-plans` | Browse and analyze grail plans directly from the `grail_files` DB. Filter by symbol, date range, asset type. Per-plan "Analyze" / "Re-analyze" buttons. Configurable batch analyzer: enter a count, click "Analyze Next N" — SSE streams per-plan results; client-side countdown handles the 60s inter-batch wait (no long-lived connection held open); rate-limited or `no_data` plans are retried on the next batch. Outcome badges: success, failure, inconclusive, no entry, no data, no subscription. Aggregate stats (entry reached %, success/failure/inconclusive %). Admin-only. |
 | Admin: export | `/admin/export` | Export all manually entered data as JSON (format v3.0): trade annotations (grouped by account) + journal notes. Per-user selection. Natural keys documented in `export_metadata.schema` for re-import. Admin-only. |
-| Journal | `/journal` | Timestamped free-form notes (EasyMDE markdown editor, title optional). List shows newest first with snippet. Not trade-linked. Included in export. |
-| Notepad | `/notepad` | Pre-/post-trade thought capture (EasyMDE), independent of any trade until matched. List with All/Unmatched/Matched filter + symbol search. Matching (from either the notepad entry's "Attach to Trade…" picker or the trade detail page's "Attach existing note" control) appends the entry's body into that trade's annotate `trade_notes` field rather than just linking it — see §5.9. Not included in export. |
+| Journal | `/journal` | Timestamped free-form notes (EasyMDE markdown editor, title optional). List shows newest first with snippet. Not trade-linked. Included in export. Pasting rich text (HTML clipboard content, e.g. a table copied from an LLM chat) is converted to Markdown on paste — see §5.13. |
+| Notepad | `/notepad` | Pre-/post-trade thought capture (EasyMDE, same rich-paste-to-Markdown behavior as Journal, §5.13), independent of any trade until matched. The navbar item is a split control: the label links to the list, a caret dropdown links straight to `/notepad/new` (issue #48). List with All/Unmatched/Matched filter + symbol search. Matching (from either the notepad entry's "Attach to Trade…" picker or the trade detail page's "Attach existing note" control) appends the entry's body into that trade's annotate `trade_notes` field rather than just linking it — see §5.9. Not included in export. |
 | About | `/about` | Release notes parsed from RELEASE_NOTES.md; Bootstrap accordion; current release badged |
 | Backtest runs | `/backtest` | List with filter bar (strategy, underlying, entry time, spread width), sortable columns, summary stat cards (best win rate, best profit factor, avg win rate across filtered runs), status badges, pagination. |
 | Backtest detail | `/backtest/new`, `/backtest/<id>` | Create/edit form: Parameters section (strategy, underlying, entry style, entry time, width, DTE, strike selection, profit target, stop rule, date range, tool, status), Leg Management Rules inline CRUD (add/edit/delete per-leg early-exit rules), Results section (10 aggregate fields), EasyMDE notes. Inline "Add new…" for strategy type and underlying. Defaults seeded on first use. |
@@ -675,6 +675,20 @@ NVDA, and PLTR that had never appeared in `/trades`.
 
 ---
 
+### 5.13 Rich-text paste into markdown editors (issue #55)
+
+Journal and Notepad editors are EasyMDE (CodeMirror), which only reads the `text/plain` clipboard
+flavor — pasting a table from a web page or LLM chat window flattened it into one cell per line.
+`static/js/rich-paste.js: enableRichPaste(easyMDE)` hooks CodeMirror's `paste` event; when the
+clipboard carries `text/html` it strips non-content nodes (style/script/meta/link/svg/button),
+converts the rest to Markdown with Turndown plus its GFM plugin (pipe tables, fenced code, ATX
+headings, `-` bullets), and inserts the result at the cursor. Plain-text pastes, and HTML that
+converts to nothing, fall through to the default paste. Turndown and the GFM plugin load from
+jsDelivr CDN (same as EasyMDE) in `journal/detail.html` and `notepad/detail.html`. Stored format
+is still Markdown, so there is no schema or export change.
+
+---
+
 ### Grail Plan Browser batch: client-side wait architecture
 The batch analyzer avoids long-lived SSE connections (which nginx would drop at
 `proxy_read_timeout`, default 60s) by keeping each HTTP request short: the server
@@ -724,6 +738,8 @@ trading_journal/
 └── web/
     ├── __init__.py         Flask app factory
     ├── templates/          Jinja2 templates
+    ├── static/js/rich-paste.js  enableRichPaste() — HTML clipboard → Markdown for EasyMDE editors (§5.13)
+    ├── static/img/         favicon.svg / favicon.ico / apple-touch-icon.png, linked from base.html (issue #46)
     └── routes/
         ├── auth.py         /login, /logout
         ├── dashboard.py    /
