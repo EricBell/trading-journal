@@ -296,7 +296,7 @@ def test_ndjson_record_validation():
     assert record.is_equity is True
     assert record.is_option is False
     assert record.symbol == "AAPL"
-    assert record.unique_key.startswith("test.ndjson:10:")
+    assert record.unique_key == "2025-01-15T10:00:00:AAPL:BUY:100:150.0"
 
 
 def test_etf_record_validation():
@@ -324,7 +324,7 @@ def test_etf_record_validation():
     assert record.is_option is False
     assert record.symbol == "SPY"
     assert record.asset_type == "ETF"
-    assert record.unique_key.startswith("test.ndjson:12:")
+    assert record.unique_key == "2025-01-15T10:00:00:SPY:BUY:50:450.0"
 
 
 def test_option_record_validation():
@@ -392,7 +392,7 @@ def test_validation_errors():
         "source_file": "test.ndjson"
     }
 
-    with pytest.raises(ValueError, match="asset_type must be STOCK, OPTION, or ETF"):
+    with pytest.raises(ValueError, match="asset_type must be STOCK, OPTION, ETF, or FUTURES"):
         NdjsonRecord(**invalid_asset_type_record)
 
 
@@ -676,8 +676,9 @@ def test_unique_key_generation():
     key2 = record2.unique_key
 
     assert key1 != key2  # Should have different unique keys
-    assert "test.ndjson:10:" in key1
-    assert "test.ndjson:10:" in key2
+    # Keys are content-based: fill keys on exec_time, cancel keys on time_canceled
+    assert key1.startswith("2025-01-15T10:00:00:")
+    assert key2.startswith("2025-01-15T10:05:00:")
 
 
 def test_decimal_precision():

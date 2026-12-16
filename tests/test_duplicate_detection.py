@@ -65,7 +65,7 @@ def user3(db_session):
 def sample_trade_data():
     """Sample trade data for creating test trades."""
     return {
-        'unique_key': 'test-file.csv:1:2025-01-15T10:00:00:AAPL:BUY:100',
+        'unique_key': '2025-01-15T10:00:00:AAPL:BUY:100:150.0',
         'exec_timestamp': datetime(2025, 1, 15, 10, 0),
         'event_type': 'fill',
         'symbol': 'AAPL',
@@ -376,7 +376,7 @@ class TestDuplicateDetectionIntegration:
         # User1 ingests trades
         trades_user1 = [
             Trade(
-                unique_key='file.csv:1:2025-01-15T10:00:00:AAPL:BUY:100',
+                unique_key='2025-01-15T10:00:00:AAPL:BUY:100:150.0',
                 user_id=user1.user_id,
                 exec_timestamp=datetime(2025, 1, 15, 10, 0),
                 event_type='fill',
@@ -394,7 +394,7 @@ class TestDuplicateDetectionIntegration:
                 processing_timestamp=datetime.utcnow()
             ),
             Trade(
-                unique_key='file.csv:2:2025-01-15T11:00:00:MSFT:BUY:50',
+                unique_key='2025-01-15T11:00:00:MSFT:BUY:50:300.0',
                 user_id=user1.user_id,
                 exec_timestamp=datetime(2025, 1, 15, 11, 0),
                 event_type='fill',
@@ -464,7 +464,7 @@ class TestDuplicateDetectionIntegration:
         """Test scenario: user tries to re-ingest their own data."""
         # User1 ingests trade
         trade = Trade(
-            unique_key='file.csv:1:2025-01-15T10:00:00:AAPL:BUY:100',
+            unique_key='2025-01-15T10:00:00:AAPL:BUY:100:150.0',
             user_id=user1.user_id,
             exec_timestamp=datetime(2025, 1, 15, 10, 0),
             event_type='fill',

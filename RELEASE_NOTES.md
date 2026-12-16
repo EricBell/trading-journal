@@ -1,3 +1,10 @@
+## v1.41.1 - 2026-12-16
+
+### Bug Fixes
+- **Test suite: fix 11 stale tests (issue #56)** — tests still assumed the pre-issue-#19 `file:row:...` `unique_key` format, the old `asset_type` error message (before FUTURES was added), and that a re-ingested fill with a changed price updates the existing row. The duplicate-detection fixtures, `test_pnl_engine` key/message assertions and the `test_signed_quantities` upsert test now match the current content-based key behavior. No production code changed; the full suite (278 tests) passes.
+
+---
+
 ## v1.41.0 - 2026-12-16
 
 ### Features

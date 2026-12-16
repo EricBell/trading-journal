@@ -219,11 +219,11 @@ class TestSignedQuantities:
                 "symbol": "UPSERT_TEST",
                 "type": "STOCK",
                 "spread": "STOCK",
-                "net_price": 56.00,  # Updated price
+                "net_price": 55.00,  # Same price: content-based unique_key includes price
                 "event_type": "fill",
                 "asset_type": "STOCK",
                 "source_file": "test_v1.csv",  # Same source file for UPSERT to work
-                "raw": "test data v1"  # Same raw for same unique_key
+                "raw": "test data v1"
             }
         ]
 
@@ -237,7 +237,7 @@ class TestSignedQuantities:
         trade_v2 = db_session.query(Trade).filter_by(symbol="UPSERT_TEST").first()
         assert trade_v2 is not None
         assert trade_v2.qty == 50  # Should still be positive
-        assert trade_v2.net_price == 56.00  # Price should be updated
+        assert trade_v2.net_price == 55.00
 
         # Verify only one record exists (UPSERT, not duplicate)
         trade_count = db_session.query(Trade).filter_by(symbol="UPSERT_TEST").count()
