@@ -1,3 +1,7 @@
+## v1.41.0 - 2026-12-16
+
+### Features
+- **Journal and notepad: preserve formatting when pasting rich text (issue #55)** — pasting formatted content (e.g. a table copied from an LLM chat window) into the EasyMDE editor previously inserted only the `text/plain` clipboard flavor, flattening tables into a single column of cells. A new paste handler (`static/js/rich-paste.js`) now detects `text/html` on the clipboard and converts it to Markdown via Turndown with the GFM plugin (tables, bold/italic, headings, lists, links, code), inserting it at the cursor. Plain-text pastes are unchanged. Stored format remains Markdown, so there is no schema or export change. Applied to both `/journal` and `/notepad` editors.
 ## v1.40.2 - 2026-10-17
 
 ### Bug Fixes

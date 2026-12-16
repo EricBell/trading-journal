@@ -62,6 +62,9 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown/dist/turndown.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm/dist/turndown-plugin-gfm.js"></script>
+<script src="{{ url_for('static', filename='js/rich-paste.js') }}"></script>
 <script>
 const easyMDE = new EasyMDE({
   element: document.getElementById('note_body'),
@@ -70,6 +73,8 @@ const easyMDE = new EasyMDE({
   toolbar: ['bold','italic','heading','|','unordered-list','ordered-list','|','link','code','|','preview','side-by-side','fullscreen'],
   minHeight: '200px',
 });
+
+enableRichPaste(easyMDE);
 
 function fitEditor() {
   const cm = document.querySelector('.CodeMirror');

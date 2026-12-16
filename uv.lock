@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 
 [[package]]
@@ -835,7 +835,7 @@ wheels = [
 
 [[package]]
 name = "trading-journal"
-version = "1.40.2"
+version = "1.41.0"
 source = { editable = "." }
 dependencies = [
     { name = "alembic" },
